@@ -136,6 +136,19 @@ jobs:
           echo "archive=$archive" >> "$GITHUB_ENV"
           docker load < "$archive"
 
+      - name: Smoke-test yt-dlp in Hister image
+        if: matrix.app == 'hister' && steps.build.outcome == 'success'
+        env:
+          APP: ${{ matrix.app }}
+        run: |
+          docker run --rm "ghcr.io/owner/$APP:$version" sh -c '
+            set -eu
+            yt-dlp --version
+            ffmpeg -version
+            test -w /tmp
+            mktemp -d
+          '
+
       - name: Push to GHCR (mutable + immutable tags)
         if: github.event_name == 'push' && steps.gate.outputs.build == 'true'
         env:
