@@ -18,7 +18,10 @@ let
   fingerprint = builtins.hashString "sha256" (builtins.toJSON {
     builder = builtins.hashFile "sha256" ./mk-image.nix;
     inherit pname port volumes cmdArgs extraEnv cmd workdir sourceUrl;
-    inherit (pkg) outPath;
+    # An outPath key makes builtins.toJSON coerce the whole attrset to that
+    # path, silently discarding every other fingerprint input. Serialize the
+    # package explicitly under a different key so path/tool changes are seen.
+    package = "${pkg}";
     nixpkgs = nixpkgsRev;
     extraContents = map (p: "${p}") extraContents;
     extraPath = map (p: "${p}") extraPath;
