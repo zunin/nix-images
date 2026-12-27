@@ -19,12 +19,16 @@ let
     builder = builtins.hashFile "sha256" ./mk-image.nix;
     inherit pname port volumes cmdArgs extraEnv cmd workdir sourceUrl;
     # An outPath key makes builtins.toJSON coerce the whole attrset to that
-    # path, silently discarding every other fingerprint input. Serialize the
-    # package explicitly under a different key so path/tool changes are seen.
+    # path, silently discarding every other fingerprint input. Serialize each
+    # derivation explicitly under a different key so path/tool changes are seen.
+    # Deliberately omit nixpkgsRev so unrelated flake.lock bumps do not rebuild
+    # or publish a new tag when this image's store paths are unchanged.
     package = "${pkg}";
-    nixpkgs = nixpkgsRev;
     extraContents = map (p: "${p}") extraContents;
     extraPath = map (p: "${p}") extraPath;
+    coreutils = "${pkgs.coreutils}";
+    bashInteractive = "${pkgs.bashInteractive}";
+    cacert = "${pkgs.cacert}";
     inherit extraFakeRootCommands;
   });
 in

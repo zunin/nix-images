@@ -82,10 +82,12 @@ jobs:
           echo "build fingerprint: $fingerprint"
 
       # Skip build and push when the published tag already carries the same
-      # build fingerprint (app package + nixpkgs rev + image params + builder
-      # version). The fingerprint is computed at eval time, so this also
-      # avoids the expensive nondeterministic php/npm rebuilds when nothing
-      # changed. PRs always build (validation); dispatch forces a rebuild.
+      # build fingerprint (app + base tool store paths + image params + builder
+      # hash). The global nixpkgs rev is intentionally excluded so unrelated
+      # flake.lock bumps do not publish new tags. The fingerprint is computed
+      # at eval time, so this also avoids expensive nondeterministic php/npm
+      # rebuilds when nothing changed. PRs always build (validation); dispatch
+      # forces a rebuild.
       - name: Compare with published image
         id: gate
         if: github.event_name == 'push'

@@ -96,13 +96,18 @@ let
 
     # Exact fingerprint of everything that shapes this image; CI skips the
     # push when the published tag carries the same label (see mk-image.nix).
+    # Deliberately omit nixpkgsRev so unrelated flake.lock bumps do not rebuild
+    # or publish a new tag when this image's store paths are unchanged.
     fingerprint = builtins.hashString "sha256" (builtins.toJSON {
       builder = builtins.hashFile "sha256" ./mk-php-image.nix;
       inherit pname port volumes dirs seed extraEnv entryFile extraCaddy params symlinks cacheDir sourceUrl;
-      package = pkg.outPath;
-      phpPackage = php.outPath;
-      caddy = pkgs.caddy.outPath;
-      nixpkgs = nixpkgsRev;
+      package = "${pkg}";
+      phpPackage = "${php}";
+      caddy = "${pkgs.caddy}";
+      entrypoint = "${entrypoint}";
+      coreutils = "${pkgs.coreutils}";
+      bashInteractive = "${pkgs.bashInteractive}";
+      cacert = "${pkgs.cacert}";
       webroot = "${webroot}";
     });
   in

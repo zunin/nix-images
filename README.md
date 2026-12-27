@@ -33,8 +33,10 @@ renovate.json5             # auto-merges flake.lock bumps (nix manager)
    - renovate **auto-merges** digest changes (base/OS lane),
    - opens a **PR** when the version tag changes (app-version lane).
 4. **Unchanged builds are neither rebuilt nor pushed.** Every image carries
-   a `dev.zunin.build-fingerprint` label (builder file hash + nixpkgs rev +
-   package store path + all image params). The fingerprint is computed at
+   a `dev.zunin.build-fingerprint` label (builder file hash + app and base
+   tool store paths + all image params). The global `nixpkgs` revision is
+   intentionally excluded so unrelated `flake.lock` bumps do not publish new
+   `<version>-<run>` tags for unchanged apps. The fingerprint is computed at
    eval time, so when the published tag has the same fingerprint the
    workflow skips the build **and** the push — no new `<version>-<run>` tag
    and no duplicate attestations. This also absorbs nondeterministic
