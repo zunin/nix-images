@@ -8,7 +8,13 @@
   outputs = { self, nixpkgs, ... }:
   let
     system = "x86_64-linux";
-    pkgs = nixpkgs.legacyPackages.${system};
+    pkgs = import nixpkgs {
+      inherit system;
+      # intel-media-driver defaults to enableUnfree = true for Intel's
+      # redistributable firmware/EU kernels used by VAAPI/QSV encode.
+      config.allowUnfreePredicate = pkg:
+        builtins.elem (nixpkgs.lib.getName pkg) [ "intel-media-driver" ];
+    };
     lib = pkgs.lib;
 
     # The flake input's locked nixpkgs revision; the image builders stamp
