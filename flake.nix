@@ -11,7 +11,7 @@
     pkgs = import nixpkgs {
       inherit system;
       # intel-media-driver defaults to enableUnfree = true for Intel's
-      # redistributable firmware/EU kernels used by VAAPI/QSV encode.
+      # redistributable firmware/EU kernels used by VAAPI encode.
       config.allowUnfreePredicate = pkg:
         builtins.elem (nixpkgs.lib.getName pkg) [ "intel-media-driver" ];
     };
